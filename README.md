@@ -1,4 +1,4 @@
-# Project 04 — Multimodal Emotion and Stress Detection
+## Multimodal Emotion and Stress Detection
 
 This isolated, consent-based research demo explores adaptive late fusion of
 physiological, behavioral, and linguistic features. It trains from
