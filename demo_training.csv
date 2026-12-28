@@ -1,0 +1,13 @@
+heart_rate,hrv,interaction_count,activity_change,text,stress_label,emotion_label
+105,22,30,4,"overwhelmed and worried","high","anxious"
+98,25,28,3,"stressed and afraid","high","anxious"
+110,20,35,5,"panic and pressure","high","anxious"
+102,24,26,4,"frustrated and upset","high","anxious"
+68,58,10,1,"calm and steady","low","calm"
+71,60,8,0,"good and relaxed","low","calm"
+64,62,9,1,"happy and safe","low","calm"
+72,56,12,1,"fine and okay","low","calm"
+99,28,22,3,"worried and tense","high","anxious"
+77,50,14,2,"okay and content","low","calm"
+87,41,18,2,"concerned but calm","low","calm"
+115,18,32,5,"terrible and overwhelmed","high","anxious"

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consent-based multimodal wellbeing research demo">
+    <title>Wellbeing Signals Lab</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <header class="topbar"><a class="brand" href="/">WELLBEING <span>SIGNALS LAB</span></a><span id="health" class="health">Local research demo</span></header>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">CONSENT-BASED · NON-DIAGNOSTIC RESEARCH</p>
+        <h1>Multiple signals.<br><span>One careful estimate.</span></h1>
+        <p>Explore adaptive fusion across optional physiological, behavioral, and linguistic features. Missing inputs are skipped rather than guessed.</p>
+        <div class="notice safety"><strong>Research only.</strong> Not for diagnosis, employment decisions, covert surveillance, or automated interventions. Use public or explicitly consented sample data.</div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="setup">Model &amp; evaluation</button>
+        <button class="tab" data-tab="inference">Consent-based estimate</button>
+        <button class="tab" data-tab="calibration">Opt-in calibration</button>
+        <button class="tab" data-tab="model-card">Model card</button>
+      </nav>
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <section id="setup-page" class="page">
+        <div class="columns">
+          <article class="panel">
+            <p class="eyebrow">TRAIN A DEMONSTRATION MODEL</p>
+            <h2>Upload public or consented labeled examples</h2>
+            <p class="muted">CSV targets: stress_label and/or emotion_label. Raw records are used in memory for training and are not saved.</p>
+            <label class="file-picker" for="train-file">Choose research CSV</label>
+            <input id="train-file" type="file" accept=".csv">
+            <label class="consent"><input id="train-consent" type="checkbox"> I confirm this dataset is public or explicitly consented for research.</label>
+            <button id="train-button" class="primary" disabled>Train &amp; evaluate →</button>
+          </article>
+          <article class="panel">
+            <p class="eyebrow">FEATURE FAMILIES</p>
+            <h2>Signals are optional</h2>
+            <ul class="feature-list">
+              <li><b>Physiological</b><span>heart rate, HRV, EDA, respiration, skin temperature</span></li>
+              <li><b>Behavioral</b><span>interaction count, activity change, sleep hours, movement level</span></li>
+              <li><b>Linguistic</b><span>small, transparent English vocabulary features; raw text is not retained</span></li>
+            </ul>
+          </article>
+        </div>
+        <div id="training-result" class="panel results" hidden></div>
+      </section>
+
+      <section id="inference-page" class="page panel" hidden>
+        <div class="page-title"><div><p class="eyebrow">VOLUNTARY SAMPLE</p><h2>Request a research estimate</h2><p class="muted">Enter a pseudonymous local code if desired. Inputs and outputs are not stored.</p></div><span id="model-indicator" class="pill">Train a model first</span></div>
+        <form id="predict-form">
+          <label class="consent full"><input id="prediction-consent" type="checkbox"> I explicitly consent to analyze the sample I enter for the stated research purpose.</label>
+          <label class="full">Purpose<input name="purpose" required minlength="10" maxlength="300" placeholder="e.g. testing adaptive fusion on my own sample"></label>
+          <label>Pseudonymous code (optional)<input name="pseudonymous_user" minlength="8" maxlength="64" placeholder="local-code-001"></label>
+          <div class="target-options"><label><input name="stress" type="checkbox" checked> Estimate stress label</label><label><input name="emotion" type="checkbox" checked> Estimate emotion label</label></div>
+          <h3 class="full">Physiological features</h3>
+          <label>Heart rate<input name="heart_rate" type="number" step="any" placeholder="BPM"></label>
+          <label>HRV<input name="hrv" type="number" step="any" placeholder="ms"></label>
+          <label>EDA<input name="eda" type="number" step="any"></label>
+          <label>Respiration rate<input name="respiration_rate" type="number" step="any" placeholder="breaths/min"></label>
+          <label>Skin temperature<input name="skin_temperature" type="number" step="any" placeholder="°C"></label>
+          <h3 class="full">Behavioral features</h3>
+          <label>Interaction count<input name="interaction_count" type="number" step="any"></label>
+          <label>Activity change<input name="activity_change" type="number" step="any"></label>
+          <label>Sleep hours<input name="sleep_hours" type="number" step="any" min="0" max="24"></label>
+          <label>Movement level<input name="movement_level" type="number" step="any"></label>
+          <h3 class="full">Optional text sample <span class="muted">(processed in memory, never saved)</span></h3>
+          <label class="full">Text<textarea name="text" rows="3" maxlength="5000" placeholder="A short sample you consent to analyze"></textarea></label>
+          <button class="primary full" type="submit">Analyze this sample →</button>
+        </form>
+        <div id="prediction-result" class="results" hidden></div>
+      </section>
+
+      <section id="calibration-page" class="page panel" hidden>
+        <div class="page-title"><div><p class="eyebrow">OPTIONAL PERSONALIZATION</p><h2>Opt in to modality completeness calibration</h2><p class="muted">This only measures which signal families are present in your calibration rows. It does not infer a personal emotion baseline.</p></div></div>
+        <label class="field-label">Pseudonymous code<input id="calibration-user" minlength="8" maxlength="64" placeholder="local-code-001"></label>
+        <label class="consent"><input id="calibration-consent" type="checkbox"> I consent and explicitly opt in to keep aggregate modality completeness in this process only.</label>
+        <label class="field-label">Calibration samples (JSON array, minimum 3)<textarea id="calibration-samples" rows="8">[
+  {"heart_rate": 72, "hrv": 45, "interaction_count": 8, "text": "I feel calm and steady"},
+  {"heart_rate": 75, "hrv": 42, "interaction_count": 10, "text": "I feel okay"},
+  {"heart_rate": 70, "hrv": 48, "interaction_count": 6, "text": "I feel good"}
+]</textarea></label>
+        <div class="button-row"><button id="calibrate-button" class="primary">Save opt-in completeness profile</button><button id="reset-calibration" class="secondary">Delete calibration</button></div>
+        <div id="calibration-result" class="results" hidden></div>
+      </section>
+
+      <section id="model-card-page" class="page panel" hidden>
+        <p class="eyebrow">TRANSPARENCY &amp; LIMITATIONS</p><h2>Model card</h2>
+        <div id="model-card" class="model-card"></div>
+      </section>
+      <footer>All signals are optional. A model probability is not calibrated clinical certainty. No diagnosis or action is made.</footer>
+    </main>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
